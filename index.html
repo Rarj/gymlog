@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Workout tracker mingguan</title>
+<title>GymLog</title>
+<meta name="apple-mobile-web-app-title" content="GymLog">
+<meta name="application-name" content="GymLog">
 <style>
-:root{--bg:#faf9f5;--card:#fff;--tx:#1f1e1d;--tx2:#6b6a66;--bd:#e3e1d9;--ac:#185FA5;--acbg:#E6F1FB;--gn:#27500A;--gnbg:#EAF3DE;--am:#633806;--ambg:#FAEEDA}
-@media(prefers-color-scheme:dark){:root{--bg:#1f1e1d;--card:#2a2927;--tx:#f1efe8;--tx2:#a8a69d;--bd:#3d3c39;--ac:#85B7EB;--acbg:#0C447C;--gn:#C0DD97;--gnbg:#27500A;--am:#FAC775;--ambg:#633806}}
+:root{--bg:#faf9f5;--card:#fff;--tx:#1f1e1d;--tx2:#6b6a66;--bd:#e3e1d9;--ac:#185FA5;--acbg:#E6F1FB;--gn:#27500A;--gnbg:#EAF3DE;--am:#633806;--ambg:#FAEEDA;--rd:#A32D2D;--rdbg:#FCEBEB}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1e1d;--card:#2a2927;--tx:#f1efe8;--tx2:#a8a69d;--bd:#3d3c39;--ac:#85B7EB;--acbg:#0C447C;--gn:#C0DD97;--gnbg:#27500A;--am:#FAC775;--ambg:#633806;--rd:#F09595;--rdbg:#791F1F}}
 *{box-sizing:border-box}
 body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;padding:16px;max-width:720px}
 h1{font-size:22px;font-weight:500;margin:8px 0 2px}
@@ -18,33 +20,62 @@ h3{font-size:16px;font-weight:500;margin:22px 0 8px}
 .lv{font-size:18px;font-weight:500}
 .sm{font-size:13px;color:var(--tx2)}
 .bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;width:0;background:var(--gn);transition:width .2s}
+.bar i{display:block;height:100%;width:0;background:var(--gn);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.x.gl i{background:linear-gradient(90deg,var(--ac) 30%,var(--acbg) 50%,var(--ac) 70%);background-size:300% 100%;animation:sh 1s ease-out}
+@keyframes sh{from{background-position:100% 0}to{background-position:0 0}}
+button{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .25s,border-color .25s,color .25s}
+button:active{transform:scale(.95)}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.in{animation:in .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translate(calc(var(--dx,0) * 24px),10px)}to{opacity:1;transform:none}}
+.pill{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.pill .ck{display:inline-block;flex:none;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:4px;vertical-align:-1px;stroke-dasharray:14}
+.pop .ck{animation:ck .4s ease-out both}
+@keyframes ck{from{stroke-dashoffset:14}to{stroke-dashoffset:0}}
+.card,.m{transition:border-color .35s}
 .bar.x i{background:var(--ac)}
 .q{margin-top:10px;font-size:13px}
 .qh{display:flex;justify-content:space-between;color:var(--tx2);margin-bottom:2px}
 .q.ok .qh{color:var(--gn)}
 .q .bar{margin:4px 0 0;height:4px}
 .chips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0}
-.chip{font:inherit;font-size:13px;padding:8px 0;border:.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer}
+.chip{font:inherit;font-size:13px;padding:6px 0;border:.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer;line-height:1.3}
+.chip small{display:block;font-size:11px;color:var(--tx2)}
 .chip.on{background:var(--acbg);color:var(--ac);border-color:var(--ac);font-weight:500}
+.chip.on small{color:var(--ac)}
 .chip.full{border-color:var(--gn)}
+.chip small{margin-top:2px}
+.tk{display:inline-block;min-width:16px;padding:0 3px;margin:0 1px;border-radius:4px;font-weight:500;font-size:11px;line-height:16px}
+.tf{background:var(--acbg);color:var(--ac)}.tr{background:var(--ambg);color:var(--am)}.tz{color:var(--tx2)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:-8px 0 14px;font-size:12px;color:var(--tx2)}
 .chip.today::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:2px auto 0}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tag{font-size:12px;padding:2px 10px;border-radius:8px;white-space:nowrap}
 .fb{background:var(--acbg);color:var(--ac)}.rn{background:var(--ambg);color:var(--am)}.rs{background:var(--gnbg);color:var(--gn)}
+.cfg{display:grid;gap:8px;margin:10px 0 12px}
+.cr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cr>span{width:72px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.sb{font:inherit;font-size:13px;height:34px;padding:0 12px;border:.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer}
+.sb.on{background:var(--acbg);color:var(--ac);border-color:var(--ac);font-weight:500}
 .note{background:var(--card);border:.5px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--tx2);margin-bottom:12px}
+.vw{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.vw .sm{margin-right:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .card{background:var(--card);border:.5px solid var(--bd);border-radius:12px;padding:10px}
 .card.done{border-color:var(--gn)}
-.card svg{width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation}
+.card>svg{width:100%;height:auto;display:block;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .nm{font-weight:500;font-size:15px;margin:4px 0 0}
 .nm span{font-weight:400;color:var(--tx2);font-size:13px}
+.lt{font-size:12px;color:var(--am);margin-top:2px}
 .card p{margin:2px 0 0;font-size:13px;color:var(--tx2);line-height:1.45}
 .w{margin-top:6px;font-size:12px;background:var(--ambg);color:var(--am);padding:4px 8px;border-radius:6px}
 .pills{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
 .pill{font:inherit;font-size:14px;min-width:44px;height:36px;padding:0 12px;border:.5px solid var(--bd);background:transparent;color:var(--tx);border-radius:8px;cursor:pointer}
 .pill.on{background:var(--gnbg);color:var(--gn);border-color:var(--gn);font-weight:500}
-.kin{font:inherit;font-size:14px;width:96px;height:36px;padding:0 10px;border:.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px}
+.kin{font:inherit;font-size:14px;width:100px;height:36px;padding:0 10px;border:.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px}
+.alt{margin-top:8px;width:100%;font:inherit;font-size:13px;padding:8px;border:.5px dashed var(--bd);background:transparent;color:var(--tx2);border-radius:8px;cursor:pointer}
 .mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .m{background:var(--card);border:.5px solid var(--bd);border-radius:12px;padding:10px 12px}
 .m b{display:block;font-size:22px;font-weight:500;line-height:1.2}
@@ -62,16 +93,54 @@ textarea{width:100%;height:140px;margin-top:10px;font:13px/1.5 ui-monospace,mono
 details{background:var(--card);border:.5px solid var(--bd);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px}
 summary{cursor:pointer}
 ul{padding-left:20px;font-size:14px;margin:6px 0}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:50}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;font-weight:500;z-index:60;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+#toast{transition:opacity .25s,transform .45s cubic-bezier(.34,1.56,.64,1)!important}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.big{font-size:18px;padding:14px 20px;background:var(--gn);color:var(--gnbg)}
+.xpf{position:fixed;z-index:61;pointer-events:none;font-weight:500;font-size:15px;color:var(--gn);background:var(--gnbg);padding:2px 8px;border-radius:8px;transform:translate(-50%,-50%)}
+.hud{position:sticky;top:0;z-index:40;margin:10px -16px 0;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));background:var(--bg);border-bottom:.5px solid var(--bd)}
+.hudr{display:flex;align-items:center;gap:10px;font-size:13px}
+.hudr b{font-weight:500}
+.hudx{flex:1;height:8px;background:var(--bd);border-radius:4px;overflow:hidden}
+.hudx i{display:block;height:100%;width:0;background:var(--ac);border-radius:4px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.hudx.gl i{background:linear-gradient(90deg,var(--ac) 30%,var(--acbg) 50%,var(--ac) 70%);background-size:300% 100%;animation:sh 1s ease-out}
+.hudx.gl{animation:hg 1s ease-out}
+@keyframes hg{0%{box-shadow:0 0 0 0 var(--ac)}100%{box-shadow:0 0 0 8px transparent}}
+.hudm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.hudm div{background:var(--card);border:.5px solid var(--bd);border-radius:8px;padding:4px 6px;text-align:center;line-height:1.25}
+.hudm b{display:block;font-size:16px;font-weight:500}
+.hudm span{font-size:11px;color:var(--tx2)}
+.bump{animation:bump .45s cubic-bezier(.34,1.56,.64,1)}
+.dip{animation:dip .5s ease-out}
+@keyframes dip{0%{transform:scale(1)}35%{transform:scale(.8);color:var(--rd)}100%{transform:scale(1)}}
+.pill{isolation:isolate}
+.pill.drn{animation:shk .35s ease-in-out;color:var(--tx2)}
+.pill.drn::after{content:"";position:absolute;inset:0;background:var(--gnbg);border-radius:inherit;transform-origin:bottom;z-index:-1;animation:drn .55s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes drn{from{transform:scaleY(1);opacity:1}to{transform:scaleY(0);opacity:.4}}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.hudx.dr{animation:shk .35s ease-in-out}
+.hudx.dr i{animation:dr .8s ease-out}
+@keyframes dr{0%,40%{background:var(--rd)}100%{background:var(--ac)}}
+.card.drc{animation:drc .6s ease-out}
+@keyframes drc{0%{box-shadow:inset 0 0 0 0 var(--rd)}30%{box-shadow:inset 0 0 0 2px var(--rd)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.xpf.dn{color:var(--rd);background:var(--rdbg)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25);color:var(--gn)}100%{transform:scale(1)}}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.25)}100%{transform:scale(1)}}
+.card.cel{animation:cel .7s ease-out}
+@keyframes cel{0%{box-shadow:0 0 0 0 var(--gn)}100%{box-shadow:0 0 0 12px transparent}}
+@media(prefers-reduced-motion:reduce){.pop,.card.cel,.in,.pop .ck,.bar.x.gl i,.hudx.gl,.hudx.gl i,.bump,.dip,.pill.drn,.pill.drn::after,.hudx.dr,.hudx.dr i,.card.drc{animation:none}.xpf,.rip{display:none}button:active{transform:none}.bar i{transition:none}}
 </style>
 </head>
 <body>
-<h1>Workout tracker mingguan</h1>
-<p class="sub">Full body + lari · reset tiap Senin · target lari naik tiap minggu</p>
+<h1>GymLog</h1>
+<p class="sub">Angkat beban dan lari, dicatat di satu tempat. Reset tiap Senin.</p>
 
+<div class="hud" id="hud"><div class="hudr"><b id="hlv">Lv 1</b><span class="hudx" id="hxw"><i id="hxb"></i></span><span class="sm" id="hxt">0/500 XP</span></div><div class="hudm"><div><b id="hse">0</b><span>sesi</span></div><div><b id="hst">0</b><span>set</span></div><div><b id="hrp">0</b><span>reps</span></div><div><b id="hkm">0</b><span>km</span></div></div></div>
 <div class="hero">
  <div class="hr"><span class="lv" id="lv"></span><span class="sm" id="stk"></span></div>
- <div class="bar x"><i id="xb"></i></div>
- <div class="hr"><span class="sm" id="xt"></span><span class="sm" id="wn"></span></div>
+ <div class="sm" id="wn" style="margin-top:2px"></div>
  <div class="sm" style="margin-top:10px" id="gt"></div>
  <div class="bar"><i id="gb"></i></div>
  <div id="qs"></div>
@@ -79,26 +148,28 @@ ul{padding-left:20px;font-size:14px;margin:6px 0}
 </div>
 
 <div class="chips" id="chips"></div>
+<div class="lg"><span><b class="tk tf">A</b> <b class="tk tf">B</b> <b class="tk tf">C</b> full body</span><span><b class="tk tr">L</b> lari</span><span><b class="tk tz">–</b> libur</span></div>
 <div class="hd"><h2 id="ttl"></h2><span class="tag" id="tag"></span></div>
+<div class="cfg" id="cfg"></div>
 <div class="bar"><i id="pb"></i></div>
 <div id="nt"></div>
+<div class="vw" id="vw"></div>
 <div class="grid" id="g"></div>
-<p class="sm" style="margin-top:12px">Tap gambar buat pause atau lanjut. Tap nomor set buat mencentang. Untuk lari, isi jarak yang kamu lari lalu tekan Simpan.</p>
+<p class="sm" style="margin-top:12px">Geser animasinya buat lihat dari sudut lain, tap buat pause. Centang set begitu kelar.</p>
 
-<h3>Catatan minggu ini <span class="sm" id="wr"></span></h3>
+<h3>Minggu ini <span class="sm" id="wr"></span></h3>
 <div class="mg" id="mg"></div>
 <div id="sl" style="margin-top:10px"></div>
 
-<h3>Pencapaian</h3>
+<h3>Badge</h3>
 <div class="bg" id="bgs"></div>
 
-<h3>Share</h3>
+<h3>Bagikan</h3>
 <div class="btns">
  <button class="btn p" id="shi">Share gambar</button>
  <button class="btn" id="sht">Salin teks</button>
  <button class="btn" id="rst">Reset minggu ini</button>
 </div>
-<p class="sm" id="msg" style="margin:8px 0 0"></p>
 <div id="ta"></div>
 
 <h3>Data</h3>
@@ -107,212 +178,352 @@ ul{padding-left:20px;font-size:14px;margin:6px 0}
  <button class="btn" id="imp">Impor data</button>
  <input type="file" id="fi" accept=".json,application/json" hidden>
 </div>
-<p class="sm" style="margin:8px 0 0">Impor menggabung data. Kalau set atau jarak yang sama ada di dua tempat, diambil yang paling banyak. Data yang sudah ada tidak ditimpa. Catatan lari dari versi sebelumnya tidak ikut dibawa karena satuannya sekarang km.</p>
+<p class="sm" style="margin:8px 0 0">Impor nggak menimpa data yang udah ada. Kalau ada catatan yang sama, yang paling banyak yang dipakai. File dari versi lama juga bisa.</p>
 
-<h3>Riwayat minggu lalu</h3>
+<h3>Minggu sebelumnya</h3>
 <div id="hist"></div>
 
-<h3>Catatan latihan</h3>
+<h3>Biar latihannya enak</h3>
 <ul>
-<li>Pemanasan 5 menit dulu: jalan cepat, putar bahu dan pinggul, 1 set ringan gerakan pertama.</li>
-<li>Istirahat antar set 60–90 detik. Pilih beban yang bikin 2–3 repetisi terakhir terasa berat tapi form tetap rapi.</li>
-<li>Dumbbell maksimal 10 kg per tangan. Kalau terlalu ringan, turunkan pelan 3 detik dan tahan 1 detik di bawah.</li>
-<li>Target lari: mulai 3 km, naik 0,5 km tiap minggu sampai 8 km. Lari interval 80% dari target, lari panjang 140% (maks 12 km).</li>
-<li>Poin: 10 XP per set, 10 XP per km, dan 50 XP per quest mingguan yang selesai. Level naik tiap 500 XP.</li>
-<li>Data tersimpan di browser ini. Ganti browser atau hapus data situs, riwayat ikut hilang. Ekspor sebagai cadangan.</li>
+<li>Tiap hari bebas: full body A/B/C, lari, atau dua-duanya. Pilihanmu otomatis kepakai lagi minggu depan.</li>
+<li>Kalau hari itu dua-duanya, angkat beban dulu, baru lari.</li>
+<li>Pemanasan 5 menit dulu: jalan cepat, putar bahu dan pinggul, lalu 1 set ringan gerakan pertama.</li>
+<li>Istirahat 60–90 detik antar set. Beban yang pas itu yang bikin 2–3 repetisi terakhir berat, tapi form masih rapi.</li>
+<li>Lagi nggak kuat? Pakai versi ringan. Set-nya tetap dihitung.</li>
+<li>Target lari mulai 3 km dan naik 0.5 km tiap minggu sampai 8 km. Interval 80% dari itu, lari panjang 140% (maks 12 km).</li>
+<li>XP: 10 per set, 10 per km, bonus 30 kalau lari dan full body kelar di hari yang sama, dan 50 per quest. Naik level tiap 500 XP.</li>
+<li>Data cuma ada di browser ini. Ganti browser atau hapus data situs, riwayatnya ikut hilang, jadi rajin-rajin ekspor.</li>
 </ul>
+<div id="toast"></div>
 
 <script>
-var S=[[1,0],[1,2],[1,3],[3,4],[2,5],[5,6],[2,7],[7,8]];
+var LAT0={sh:9,el:11,wr:10,hp:5,kn:6,ft:6};
 var EX={
-sq:{n:'Barbell squat',c:'Bar di punggung atas, pinggul ke belakang, lutut searah kaki.',w:'Barbell. Mulai ringan.',T:2.4,eq:{t:'bb',j:1,dx:-3,dy:-3},a:[80,24,80,36,80,62,74,46,84,38,82,80,80,96,82,80,80,96],b:[88,42,82,54,60,76,74,60,86,52,92,76,82,96,92,76,82,96]},
-rdl:{n:'Romanian deadlift',c:'Punggung lurus, pinggul mundur, bar dekat paha dan turun sampai bawah lutut.',w:'Barbell. Lutut sedikit tekuk.',T:2.4,eq:{t:'bb',j:4},a:[80,24,80,36,80,62,83,50,86,64,82,80,80,96,82,80,80,96],b:[96,46,86,48,58,60,88,62,90,76,66,78,70,96,66,78,70,96]},
-fp:{n:'Dumbbell floor press',c:'Rebahan, siku turun sampai menyentuh lantai, dorong lurus ke atas.',w:'Dumbbell 10 kg per tangan.',T:2,eq:{t:'db',j:4},a:[26,86,38,90,78,90,54,91,54,74,104,68,120,92,104,68,120,92],b:[26,86,38,90,78,90,40,72,40,54,104,68,120,92,104,68,120,92]},
-dp:{n:'Dumbbell shoulder press',c:'Berdiri tegak, dorong ke atas kepala, jangan melengkung punggung.',w:'Dumbbell 10 kg per tangan.',T:2,eq:{t:'db',j:4},a:[80,24,80,36,80,62,88,50,86,36,82,80,80,96,82,80,80,96],b:[80,24,80,36,80,62,84,24,83,8,82,80,80,96,82,80,80,96]},
-oh:{n:'Barbell overhead press',c:'Perut kencang, dorong bar lurus ke atas, kepala maju sedikit di atas.',w:'Barbell. Mulai ringan.',T:2.2,eq:{t:'bb',j:4},a:[80,24,80,36,80,62,88,50,86,36,82,80,80,96,82,80,80,96],b:[80,24,80,36,80,62,84,24,83,8,82,80,80,96,82,80,80,96]},
-pd:{n:'Lat pull down',c:'Tarik bar ke dada atas, siku turun ke samping, bahu jangan naik.',w:'Mesin pull down. Beban sedang.',T:2.4,eq:{t:'bb',j:4,cab:[98,6],d:[[66,89,92,89],[98,75,114,75]]},a:[74,40,76,52,78,84,88,34,96,16,104,82,106,96,104,82,106,96],b:[74,40,76,52,78,84,70,64,84,52,104,82,106,96,104,82,106,96]},
-br:{n:'Barbell bent-over row',c:'Badan condong, punggung lurus, tarik bar ke perut bawah.',w:'Barbell. Lebih ringan dari squat.',T:2.2,eq:{t:'bb',j:4},a:[102,47,92,50,62,62,94,66,94,82,70,78,68,96,70,78,68,96],b:[102,47,92,50,62,62,78,58,92,70,70,78,68,96,70,78,68,96]},
-lg:{n:'Dumbbell lunge',c:'Langkah ke depan, lutut depan di atas pergelangan kaki.',w:'Dumbbell 10 kg per tangan. Hitungan per kaki.',T:2.4,eq:{t:'db',j:4},a:[80,24,80,36,80,62,82,50,82,64,80,80,80,96,80,80,80,96],b:[84,34,84,46,84,72,86,58,86,72,108,78,108,96,64,92,50,96]},
-cu:{n:'Dumbbell biceps curl',c:'Siku menempel di samping badan, angkat dan turunkan pelan.',w:'Dumbbell 8–10 kg per tangan.',T:2,eq:{t:'db',j:4},a:[80,24,80,36,80,62,82,50,84,64,82,80,80,96,82,80,80,96],b:[80,24,80,36,80,62,82,50,94,40,82,80,80,96,82,80,80,96]},
-tr:{n:'Triceps extension',c:'Satu dumbbell dipegang dua tangan, siku menghadap ke atas.',w:'1 dumbbell 10 kg.',T:2.2,eq:{t:'db',j:4},a:[80,24,80,36,80,62,82,22,72,30,82,80,80,96,82,80,80,96],b:[80,24,80,36,80,62,82,22,82,6,82,80,80,96,82,80,80,96]},
-gb:{n:'Glute bridge + dumbbell',c:'Dumbbell di pinggul, angkat pinggul, kencangkan bokong di atas.',w:'1 dumbbell 10 kg di pinggul.',T:2,eq:{t:'db',j:2,dy:-7},a:[26,86,38,90,78,90,56,92,76,92,104,68,120,92,104,68,120,92],b:[26,86,38,90,78,66,56,92,76,92,110,64,120,92,110,64,120,92]},
-pu:{n:'Push-up',c:'Badan lurus, dada turun hampir ke lantai.',w:'Tanpa alat. Berat? Dari lutut.',T:2,a:[124,54,110,58,68,74,111,76,112,92,47,82,26,90,47,82,26,90],b:[122,78,108,80,68,84,96,84,110,92,47,88,26,92,47,88,26,92]},
-mc:{n:'Mountain climber',c:'Tarik lutut cepat, pinggul stabil.',w:'Tanpa alat.',T:0.8,a:[124,52,110,56,68,70,110,74,111,92,47,80,26,90,47,80,26,90],b:[124,52,110,56,68,70,110,74,111,92,47,80,26,90,90,76,78,90]},
-run:{n:'Lari',c:'Badan sedikit condong, langkah pendek, lengan rileks.',w:'Sepatu lari. Pemula: selang-seling lari dan jalan.',T:0.7,a:[88,18,84,30,76,56,98,44,108,36,100,62,92,84,70,76,48,72],b:[88,18,84,30,76,56,68,44,60,52,70,76,48,72,100,62,92,84]}
+sq:{n:'Barbell squat',c:'Bar di punggung atas, pinggul ke belakang, lutut searah kaki.',w:'Barbell. Mulai ringan.',T:2.4,lite:'sq_bw',eq:{t:'bb',at:'N',df:-3,du:-3},lat:{wr:16,el:18,ft:9,kn:9},latB:{kn:12},a:[80,24,80,36,80,62,74,46,84,38,82,80,80,96,82,80,80,96],b:[88,42,82,54,60,76,74,60,86,52,92,76,82,96,92,76,82,96]},
+sq_bw:{n:'Squat tanpa beban',c:'Tangan ke depan buat keseimbangan, turun sampai paha sejajar lantai.',w:'Tanpa alat.',T:2,lat:{ft:9,kn:9},latB:{kn:12},a:[80,20,80,32,80,58,88,42,100,44,82,78,80,96,82,78,80,96],b:[88,38,82,50,60,74,96,52,110,52,92,74,82,96,92,74,82,96]},
+rdl:{n:'Romanian deadlift',c:'Punggung lurus, pinggul mundur, bar dekat paha dan turun sampai bawah lutut.',w:'Barbell. Lutut sedikit tekuk.',T:2.4,lite:'rdl_db',eq:{t:'bb'},lat:{wr:11,el:11},a:[80,24,80,36,80,62,83,50,86,64,82,80,80,96,82,80,80,96],b:[96,46,86,48,58,60,88,62,90,76,66,78,70,96,66,78,70,96]},
+rdl_db:{from:'rdl',n:'Dumbbell RDL',c:'Gerakan sama, pakai 2 dumbbell di depan paha. Punggung tetap lurus.',w:'Dumbbell 6–10 kg per tangan.',eq:{t:'db'},lat:{wr:9,el:10}},
+fp:{n:'Dumbbell floor press',c:'Rebahan, siku turun sampai menyentuh lantai, dorong lurus ke atas.',w:'Dumbbell 10 kg per tangan.',T:2,lite:'kpu',eq:{t:'db'},lat:{el:20,wr:14,kn:8},latB:{el:15,wr:12},a:[26,91,38,95,78,95,54,96,54,79,104,73,120,97,104,73,120,97],b:[26,91,38,95,78,95,40,77,40,59,104,73,120,97,104,73,120,97]},
+kpu:{n:'Push-up dari lutut',c:'Lutut di lantai, badan lurus dari lutut sampai kepala.',w:'Tanpa alat.',T:2,lat:{el:13,wr:13},latB:{el:19},a:[118,62,106,66,72,85,107,81,108,97,48,97,30,88,48,97,30,88],b:[116,84,104,87,72,92,93,89,106,97,48,97,30,88,48,97,30,88]},
+dp:{n:'Dumbbell shoulder press',c:'Berdiri tegak, dorong ke atas kepala, jangan melengkung punggung.',w:'Dumbbell 10 kg per tangan.',T:2,lite:'dp1',eq:{t:'db'},lat:{el:20,wr:17},latB:{el:13,wr:10},a:[80,24,80,36,80,62,88,50,86,36,82,80,80,96,82,80,80,96],b:[80,24,80,36,80,62,84,24,83,8,82,80,80,96,82,80,80,96]},
+dp1:{from:'dp',n:'Shoulder press bergantian',c:'Dorong satu tangan bergantian, perut tetap kencang.',w:'Dumbbell lebih ringan, 5–8 kg.',sw:true},
+oh:{n:'Barbell overhead press',c:'Perut kencang, dorong bar lurus ke atas, kepala maju sedikit di atas.',w:'Barbell. Mulai ringan.',T:2.2,lite:'dp',eq:{t:'bb'},lat:{el:17,wr:15},latB:{el:15,wr:15},a:[80,24,80,36,80,62,88,50,86,36,82,80,80,96,82,80,80,96],b:[80,24,80,36,80,62,84,24,83,8,82,80,80,96,82,80,80,96]},
+pd:{n:'Lat pull down',c:'Tarik bar ke dada atas, siku turun ke samping, bahu jangan naik.',w:'Mesin pull down. Beban sedang.',T:2.4,lite:'pull',eq:{t:'bb',cab:[18,6]},d:[[66,89,92,89],[98,75,114,75]],lat:{el:25,wr:23},latB:{el:21,wr:22},a:[74,40,76,52,78,84,88,34,96,16,104,82,106,96,104,82,106,96],b:[74,40,76,52,78,84,70,64,84,52,104,82,106,96,104,82,106,96]},
+pull:{n:'Dumbbell pullover',c:'Rebahan, lengan hampir lurus. Bawa dumbbell dari atas dada ke belakang kepala, lalu kembali.',w:'1 dumbbell 6–10 kg.',T:2.6,eq:{t:'db1'},lat:{el:8,wr:3,kn:8},a:[26,91,38,95,78,95,22,92,8,90,104,73,120,97,104,73,120,97],b:[26,91,38,95,78,95,40,79,42,63,104,73,120,97,104,73,120,97]},
+br:{n:'Barbell bent-over row',c:'Badan condong, punggung lurus, tarik bar ke perut bawah.',w:'Barbell. Lebih ringan dari squat.',T:2.2,lite:'row1',eq:{t:'bb'},lat:{wr:13,el:14},a:[102,47,92,50,62,62,94,66,94,82,70,78,68,96,70,78,68,96],b:[102,47,92,50,62,62,78,58,92,70,70,78,68,96,70,78,68,96]},
+row1:{n:'Dumbbell row satu tangan',c:'Satu tangan bertumpu di paha, tarik dumbbell ke pinggang. Ganti tangan tiap set.',w:'1 dumbbell 10 kg.',T:2.2,eq:{t:'dbR'},lat:{wr:10,el:11},a:[102,47,92,50,62,62,86,64,70,70,70,78,68,96,70,78,68,96,94,66,94,82],b:[102,47,92,50,62,62,86,64,70,70,70,78,68,96,70,78,68,96,78,58,92,70]},
+lg:{n:'Dumbbell lunge',c:'Langkah ke depan, lutut depan di atas pergelangan kaki.',w:'Dumbbell 10 kg per tangan. Hitungan per kaki.',T:2.4,lite:'lg_bw',eq:{t:'db'},a:[80,24,80,36,80,62,82,50,82,64,80,80,80,96,80,80,80,96],b:[84,34,84,46,84,72,86,58,86,72,108,78,108,96,64,92,50,96]},
+lg_bw:{from:'lg',n:'Lunge tanpa beban',c:'Langkah lebih pendek, tangan di pinggang atau pegang dinding.',w:'Tanpa alat.',eq:null},
+cu:{n:'Dumbbell biceps curl',c:'Siku menempel di samping badan, angkat dan turunkan pelan.',w:'Dumbbell 8–10 kg per tangan.',T:2,lite:'cu1',eq:{t:'db'},lat:{el:10,wr:11},a:[80,24,80,36,80,62,82,50,84,64,82,80,80,96,82,80,80,96],b:[80,24,80,36,80,62,82,50,94,40,82,80,80,96,82,80,80,96]},
+cu1:{from:'cu',n:'Curl bergantian',c:'Angkat satu tangan bergantian, siku tetap di samping badan.',w:'Dumbbell 6–8 kg per tangan.',sw:true},
+tr:{n:'Triceps extension',c:'Satu dumbbell dipegang dua tangan, siku menghadap ke atas.',w:'1 dumbbell 10 kg.',T:2.2,lite:'kb',eq:{t:'db1'},lat:{el:9,wr:3},a:[80,24,80,36,80,62,82,22,72,30,82,80,80,96,82,80,80,96],b:[80,24,80,36,80,62,82,22,82,6,82,80,80,96,82,80,80,96]},
+kb:{n:'Triceps kickback',c:'Badan condong, siku dikunci di samping badan, luruskan tangan ke belakang.',w:'Dumbbell 4–8 kg per tangan.',T:2,eq:{t:'db'},lat:{el:11,wr:11},a:[100,38,92,42,70,62,82,51,82,67,74,80,72,96,74,80,72,96],b:[100,38,92,42,70,62,82,51,71,61,74,80,72,96,74,80,72,96]},
+gb:{n:'Glute bridge + dumbbell',c:'Dumbbell di pinggul, angkat pinggul, kencangkan bokong di atas.',w:'1 dumbbell 10 kg di pinggul.',T:2,lite:'gb_bw',eq:{t:'db1',at:'P',du:-7},lat:{kn:8},a:[26,91,38,95,78,95,56,97,76,97,104,73,120,97,104,73,120,97],b:[26,91,38,95,78,71,56,97,76,97,110,69,120,97,110,69,120,97]},
+gb_bw:{from:'gb',n:'Glute bridge tanpa beban',c:'Angkat pinggul, tahan 1 detik di atas.',w:'Tanpa alat.',eq:null},
+pu:{n:'Push-up',c:'Badan lurus, dada turun hampir ke lantai.',w:'Tanpa alat.',T:2,lite:'kpu',lat:{el:13,wr:13},latB:{el:19},a:[124,59,110,63,68,79,111,81,112,97,47,87,26,95,47,87,26,95],b:[122,83,108,85,68,89,96,89,110,97,47,93,26,97,47,93,26,97]},
+mc:{n:'Mountain climber',c:'Tarik lutut cepat bergantian, pinggul stabil.',w:'Tanpa alat.',T:0.8,lite:'mc_s',legs:'alt',lat:{wr:10},a:[124,57,110,61,68,75,110,79,111,97,47,85,26,95,47,85,26,95],b:[124,57,110,61,68,75,110,79,111,97,47,85,26,95,90,81,78,95]},
+mc_s:{from:'mc',n:'Mountain climber pelan',c:'Tarik lutut satu per satu dengan tempo pelan.',w:'Tanpa alat.',T:2},
+run:{n:'Lari',c:'Badan sedikit condong, langkah pendek, lengan rileks.',w:'Sepatu lari. Pemula: selang-seling lari dan jalan.',T:0.7,sw:true,a:[88,18,84,30,76,56,68,44,60,52,100,62,92,84,70,76,48,72],b:[88,18,84,30,76,56,98,44,108,36,70,76,48,72,100,62,92,84]}
 };
-function E(id,s,r,u,o){o=o||{};return{id:id,s:s,r:r,u:u,k:o.k||1,l:o.l,m:o.m}}
-var PLAN=[
-{d:'Sen',f:'Senin',t:'Full body A',k:'fb',nt:'Fokus kaki dan dorong.',ex:[E('sq',4,8,'r'),E('fp',3,10,'r'),E('pd',3,10,'r'),E('dp',3,10,'r'),E('mc',3,30,'s')]},
-{d:'Sel',f:'Selasa',t:'Lari santai',k:'rn',nt:'Lari santai, pace masih bisa ngobrol.',ex:[E('run',1,0,'km',{m:'easy'})]},
-{d:'Rab',f:'Rabu',t:'Full body B',k:'fb',nt:'Fokus belakang badan dan tarik.',ex:[E('rdl',4,8,'r'),E('br',3,10,'r'),E('lg',3,10,'r',{k:2}),E('cu',3,12,'r'),E('tr',3,12,'r')]},
-{d:'Kam',f:'Kamis',t:'Lari interval',k:'rn',nt:'Pemanasan 5 menit, lalu interval 1 menit cepat dan 2 menit pelan, pendinginan 5 menit.',ex:[E('run',1,0,'km',{m:'int'})]},
-{d:'Jum',f:'Jumat',t:'Full body C',k:'fb',nt:'Campuran bahu, punggung, dan bokong.',ex:[E('oh',3,8,'r'),E('pd',3,12,'r'),E('gb',3,12,'r'),E('pu',3,10,'r'),E('mc',3,30,'s')]},
-{d:'Sab',f:'Sabtu',t:'Lari panjang',k:'rn',nt:'Lari santai lebih jauh. Jangan ngebut.',ex:[E('run',1,0,'km',{m:'long'})]},
-{d:'Min',f:'Minggu',t:'Istirahat',k:'rs',nt:'Jalan santai 20–30 menit dan stretching. Otot tumbuh waktu istirahat.',ex:[]}
-];
+for(var id0 in EX){var x0=EX[id0];if(x0.from){var s0=EX[x0.from];['a','b','T','lat','latB','eq','d','c','w','sw','legs'].forEach(function(k){if(!(k in x0))x0[k]=s0[k]})}x0.la=Object.assign({},LAT0,x0.lat||{});x0.lb=Object.assign({},x0.la,x0.latB||{})}
+function E(id,s,r,u,k){return{id:id,s:s,r:r,u:u,k:k||1}}
+var WK={
+A:{n:'Full body A',nt:'Fokus kaki dan dorong.',ex:[E('sq',4,8,'r'),E('fp',3,10,'r'),E('pd',3,10,'r'),E('dp',3,10,'r'),E('mc',3,30,'s')]},
+B:{n:'Full body B',nt:'Fokus belakang badan dan tarik.',ex:[E('rdl',4,8,'r'),E('br',3,10,'r'),E('lg',3,10,'r',2),E('cu',3,12,'r'),E('tr',3,12,'r')]},
+C:{n:'Full body C',nt:'Campuran bahu, punggung, dan bokong.',ex:[E('oh',3,8,'r'),E('pd',3,12,'r'),E('gb',3,12,'r'),E('pu',3,10,'r'),E('mc',3,30,'s')]}
+};
+var RUN={easy:{n:'Lari santai',s:'Santai',nt:'Lari santai, pace masih bisa ngobrol.'},int:{n:'Lari interval',s:'Interval',nt:'Pemanasan 5 menit, lalu ulangi 1 menit cepat dan 2 menit pelan sampai target jarak, pendinginan 5 menit.'},long:{n:'Lari panjang',s:'Panjang',nt:'Lari santai lebih jauh. Jangan ngebut.'}};
+var TPL=[{fb:'A',run:''},{fb:'',run:'easy'},{fb:'B',run:''},{fb:'',run:'int'},{fb:'C',run:''},{fb:'',run:'long'},{fb:'',run:''}];
+var DN=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'],DS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 var GOAL=4,LVXP=500,LVN=['Pemula','Rutin','Konsisten','Kuat','Atlet','Legenda'];
 var MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-var ns='http://www.w3.org/2000/svg',figs=[],cur=0;
+var CHEER=['Nice.','Satu lagi beres.','Rapi.','Lanjut.','Form-nya terjaga, mantap.','Pelan-pelan jadi kuat.','Konsisten itu kuncinya.','Dikit lagi.'];
+var CK='<svg class="ck" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3"/></svg>';
+var VIEWS=[[0,'Kanan'],[270,'Depan'],[180,'Kiri'],[90,'Belakang']];
+var ns='http://www.w3.org/2000/svg',figs=[],cur=0,spin=false;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var store={w:{},start:null};
-try{var raw=localStorage.getItem('wk4');if(raw){var o0=JSON.parse(raw);if(o0&&typeof o0==='object'){store.w=o0.w||{};store.start=o0.start||null}}}catch(e){}
-if(!store.start)store.start=curKey();
-function save(){try{localStorage.setItem('wk4',JSON.stringify(store))}catch(e){}}
+
 function p2(n){return n<10?'0'+n:''+n}
 function mon(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function key(x){return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate())}
 function curKey(){return key(mon(new Date()))}
 function pk(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
 function rng(k){var s=pk(k),e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6);return s.getMonth()===e.getMonth()?s.getDate()+'–'+e.getDate()+' '+MON[e.getMonth()]:s.getDate()+' '+MON[s.getMonth()]+' – '+e.getDate()+' '+MON[e.getMonth()]}
+function f2(x){return Math.round(x*100)/100}
+function cp(c){return{fb:c.fb,run:c.run}}
+function copyT(){return TPL.map(cp)}
+function okCfg(c){return c&&typeof c==='object'&&['','A','B','C'].indexOf(c.fb)>=0&&['','easy','int','long'].indexOf(c.run)>=0}
+function validCfg(a){return Array.isArray(a)&&a.length===7&&a.every(okCfg)}
+function fromLegacy(m,v){
+ var W={c:copyT(),s:{}},F={0:'A',2:'B',4:'C'};
+ for(var dk in m){var mm=/^(\d)-(\d)$/.exec(dk);if(!mm)continue;var i=+mm[1],j=+mm[2],val=m[dk];if(typeof val!=='number'||!(val>=0))continue;
+  if(F[i]){var e=WK[F[i]].ex[j];if(e)W.s[i+'|'+F[i]+'|'+j]=Math.min(Math.floor(val),e.s)}
+  else if((i===1||i===3||i===5)&&v>=4&&val<=99)W.s[i+'|run']=f2(val)}
+ return W;
+}
+
+var store={start:null,def:copyT(),w:{},view:0,lp:{}},migrated=false;
+(function(){
+ try{
+  var r=localStorage.getItem('gymlog5');
+  if(r){var o=JSON.parse(r);if(o&&o.w){store.start=o.start||null;if(validCfg(o.def))store.def=o.def;store.w=o.w;store.view=+o.view||0;store.lp=o.lp||{}}return}
+  var r4=localStorage.getItem('wk4'),r3=localStorage.getItem('wk3'),src=r4?JSON.parse(r4):r3?JSON.parse(r3):null,v=r4?4:3;
+  if(src&&src.w){for(var k in src.w)if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&src.w[k]&&typeof src.w[k]==='object')store.w[k]=fromLegacy(src.w[k],v);store.start=src.start||null;migrated=Object.keys(store.w).length>0}
+ }catch(e){}
+})();
+if(!store.start){var ks=Object.keys(store.w).sort();store.start=ks.length&&ks[0]<curKey()?ks[0]:curKey()}
+function save(){try{localStorage.setItem('gymlog5',JSON.stringify(store))}catch(e){}}
+if(migrated)save();
+
 function wn(k){return Math.max(1,Math.round((pk(k)-pk(store.start))/604800000)+1)}
 function rnd(x){return Math.round(x*2)/2}
-function f1(x){return Math.round(x*10)/10}
 function tgt(m,k){var b=Math.min(3+0.5*(wn(k)-1),8);return m==='easy'?rnd(b):m==='int'?rnd(b*0.8):rnd(Math.min(b*1.4,12))}
-function wd(k){if(!store.w[k])store.w[k]={};return store.w[k]}
-function entDone(e,k,dk){var D=store.w[k]||{};if(e.u==='km')return(+D[dk]||0)>=tgt(e.m,k);return Math.min(D[dk]||0,e.s)>=e.s}
-function sessDone(i,k){var P=PLAN[i];return P.ex.length>0&&P.ex.every(function(e,j){return entDone(e,k,i+'-'+j)})}
-function dayDone(i,k){var P=PLAN[i],d=0;P.ex.forEach(function(e,j){if(entDone(e,k,i+'-'+j))d++});return[d,P.ex.length]}
+function getCfg(k,i){var W=store.w[k];return(W&&W.c&&W.c[i])||store.def[i]}
+function wd(k){if(!store.w[k])store.w[k]={c:store.def.map(cp),s:{}};return store.w[k]}
+function sv(k,key){var W=store.w[k];return(W&&W.s[key])||0}
+function isLite(k,key,id){var W=store.w[k];if(W&&(key+'~') in W.s)return W.s[key+'~']===1;return k===curKey()&&!!store.lp[id]}
+function cfgLabel(c){var a=[];if(c.fb)a.push(WK[c.fb].n);if(c.run)a.push(RUN[c.run].n);return a.length?a.join(' + '):'Istirahat'}
+function cfgShort(c){if(!c.fb&&!c.run)return'<b class="tk tz">–</b>';return(c.fb?'<b class="tk tf">'+c.fb+'</b>':'')+(c.run?'<b class="tk tr">L</b>':'')}
+function dayParts(i,k){
+ var c=getCfg(k,i),d=0,t=0;
+ if(c.fb)WK[c.fb].ex.forEach(function(e,j){t++;if(Math.min(sv(k,i+'|'+c.fb+'|'+j),e.s)>=e.s)d++});
+ if(c.run){t++;if(sv(k,i+'|run')>=tgt(c.run,k))d++}
+ return[d,t];
+}
+function sessDone(i,k){var p=dayParts(i,k);return p[1]>0&&p[0]===p[1]}
 function pe(r,id){if(!r.per[id]){r.per[id]={sets:0,reps:0,secs:0,km:0};r.ord.push(id)}return r.per[id]}
 function stat(k){
- var D=store.w[k]||{},r={sets:0,reps:0,secs:0,km:0,kmt:0,ses:0,xp:0,per:{},ord:[]};
- PLAN.forEach(function(P,i){
-  P.ex.forEach(function(e,j){
-   var dk=i+'-'+j;
-   if(e.u==='km'){
-    var t=tgt(e.m,k),km=Math.min(+D[dk]||0,99);r.kmt+=t;
-    if(km>0){var p=pe(r,e.id);p.km+=km;r.km+=km;r.xp+=Math.round(km*10)}
-    return;
-   }
-   var dn=Math.min(D[dk]||0,e.s);
-   if(!dn)return;
-   var q=pe(r,e.id);
-   if(e.u==='r'){var v=dn*e.r*e.k;r.reps+=v;q.reps+=v;r.sets+=dn;q.sets+=dn;r.xp+=dn*10}
-   else{var v2=dn*e.r;r.secs+=v2;q.secs+=v2;r.sets+=dn;q.sets+=dn;r.xp+=dn*10}
-  });
-  if(sessDone(i,k))r.ses++;
- });
- r.quests=[{n:'4 sesi penuh',v:r.ses,t:GOAL},{n:'Lari '+f1(r.kmt)+' km',v:r.km,t:r.kmt},{n:'350 reps',v:r.reps,t:350}];
+ var r={sets:0,reps:0,secs:0,km:0,kmt:0,ses:0,days:0,fbd:0,hyb:0,xp:0,per:{},ord:[]};
+ for(var i=0;i<7;i++){
+  var c=getCfg(k,i);if(!c.fb&&!c.run)continue;r.days++;
+  if(c.fb){r.fbd++;WK[c.fb].ex.forEach(function(e,j){var kk=i+'|'+c.fb+'|'+j,dn=Math.min(sv(k,kk),e.s);if(!dn)return;var id=isLite(k,kk,e.id)?EX[e.id].lite:e.id,p=pe(r,id);r.sets+=dn;p.sets+=dn;r.xp+=dn*10;if(e.u==='r'){var v=dn*e.r*e.k;r.reps+=v;p.reps+=v}else{var v2=dn*e.r;r.secs+=v2;p.secs+=v2}})}
+  if(c.run){var km=Math.min(sv(k,i+'|run'),99);r.kmt+=tgt(c.run,k);if(km>0){var q=pe(r,'run');q.km+=km;r.km+=km;r.xp+=Math.round(km*10)}}
+  if(sessDone(i,k)){r.ses++;if(c.fb&&c.run){r.hyb++;r.xp+=30}}
+ }
+ r.km=f2(r.km);r.kmt=f2(r.kmt);if(r.per.run)r.per.run.km=f2(r.per.run.km);
+ r.st=Math.max(1,Math.min(GOAL,r.days));r.quests=[];
+ if(r.days){r.quests.push({n:r.st+' sesi penuh',v:r.ses,t:r.st});if(r.kmt>0)r.quests.push({n:'Lari '+r.kmt+' km',v:r.km,t:r.kmt});if(r.fbd>0){var rt=Math.round(r.fbd*117/10)*10;r.quests.push({n:rt+' reps',v:r.reps,t:rt})}}
  r.qd=r.quests.filter(function(q){return q.v>=q.t}).length;
  r.xp+=r.qd*50;
  return r;
 }
 function totalXP(){var t=0;for(var k in store.w)t+=stat(k).xp;return t}
-function streak(){var d=pk(curKey()),n=0,first=true;for(var g=0;g<300;g++){var s=stat(key(d));if(s.ses>=GOAL)n++;else if(!first)break;first=false;d.setDate(d.getDate()-7)}return n}
-function ctx(){var c={sets:0,ses:0,reps:0,km:0,qd:0,stk:streak(),lv:Math.floor(totalXP()/LVXP)+1};
- for(var k in store.w){var s=stat(k);c.sets=Math.max(c.sets,s.sets);c.ses=Math.max(c.ses,s.ses);c.reps=Math.max(c.reps,s.reps);c.km=Math.max(c.km,s.km);c.qd=Math.max(c.qd,s.qd)}return c}
+function lvOf(x){return Math.floor(x/LVXP)+1}
+function streak(){var d=pk(curKey()),n=0,first=true;for(var g=0;g<300;g++){var s=stat(key(d));if(s.days&&s.ses>=s.st)n++;else if(!first)break;first=false;d.setDate(d.getDate()-7)}return n}
+function ctx(){var c={sets:0,ses:0,reps:0,km:0,hyb:0,qall:false,stk:streak(),lv:lvOf(totalXP())};
+ for(var k in store.w){var s=stat(k);c.sets=Math.max(c.sets,s.sets);c.ses=Math.max(c.ses,s.ses);c.reps=Math.max(c.reps,s.reps);c.km=Math.max(c.km,s.km);c.hyb=Math.max(c.hyb,s.hyb);if(s.quests.length&&s.qd===s.quests.length)c.qall=true}return c}
 var BADGES=[
  ['Langkah pertama','Selesaikan 1 set',function(c){return c.sets>0}],
  ['Sesi pertama','Selesaikan 1 sesi penuh',function(c){return c.ses>0}],
+ ['Hybrid day','Lari dan full body selesai di hari yang sama',function(c){return c.hyb>0}],
  ['Pelari 10 km','Lari 10 km dalam 1 minggu',function(c){return c.km>=10}],
  ['350 reps','350 reps dalam 1 minggu',function(c){return c.reps>=350}],
- ['Quest lengkap','Selesaikan 3 quest dalam 1 minggu',function(c){return c.qd>=3}],
+ ['Quest lengkap','Semua quest selesai dalam 1 minggu',function(c){return c.qall}],
  ['Full week','6 sesi penuh dalam 1 minggu',function(c){return c.ses>=6}],
  ['3 minggu beruntun','Target sesi tercapai 3 minggu berturut',function(c){return c.stk>=3}],
  ['Level 5','Capai level 5',function(c){return c.lv>=5}]
 ];
 function earned(){var c=ctx();return BADGES.map(function(b){return{n:b[0],d:b[1],ok:b[2](c)}})}
 function lvName(l){return LVN[Math.min(l-1,LVN.length-1)]}
-function sumLine(id,p){var x=EX[id].n;
- if(id==='run')return[x,f1(p.km)+' km'];
- if(p.reps)return[x,p.reps+' reps · '+p.sets+' set'];
- return[x,p.secs+' detik · '+p.sets+' set'];
-}
+function sumLine(id,p){var x=EX[id].n;if(id==='run')return[x,p.km+' km'];if(p.reps)return[x,p.reps+' reps · '+p.sets+' set'];return[x,p.secs+' detik · '+p.sets+' set']}
 function lines(s){return s.ord.map(function(id){var l=sumLine(id,s.per[id]);return'<div class="li"><span>'+l[0]+'</span><span>'+l[1]+'</span></div>'}).join('')}
-function commit(i,fn){var K=curKey(),was=sessDone(i,K);fn();save();refresh();if(!was&&sessDone(i,K))note('Sesi '+PLAN[i].f+' selesai. XP kamu bertambah.')}
+
+var toastT=0;
+function toast(t,big){var el=document.getElementById('toast');el.textContent=t;el.className='on'+(big?' big':'');clearTimeout(toastT);toastT=setTimeout(function(){el.className=big?'big':''},big?2400:1500)}
+function note(t){toast(t)}
+function tween(el,to,dec,fmt){fmt=fmt||function(v){return v};var a=el.getAttribute('data-v'),from=a===null?to:parseFloat(a);el.setAttribute('data-v',to);if(!reduce&&to!==from&&el.closest&&el.closest('.hud')){var cl=to>from?'bump':'dip';el.classList.remove('bump','dip');void el.offsetWidth;el.classList.add(cl)}var tk={};el._tk=tk;if(reduce||from===to){el.textContent=fmt(to);return}var t0=performance.now();(function st(now){if(el._tk!==tk)return;var p=Math.min(1,(now-t0)/650),e=1-Math.pow(1-p,3),v=from+(to-from)*e;el.textContent=fmt(p>=1?to:dec?Math.round(v*100)/100:Math.round(v));if(p<1)requestAnimationFrame(st)})(t0)}
+document.addEventListener('pointerdown',function(ev){if(reduce)return;var b=ev.target.closest&&ev.target.closest('button');if(!b)return;var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='rip';sp.style.width=sp.style.height=d+'px';sp.style.left=(ev.clientX-r.left-d/2)+'px';sp.style.top=(ev.clientY-r.top-d/2)+'px';b.appendChild(sp);setTimeout(function(){sp.remove()},600)});
+function buzz(big){try{if(navigator.vibrate)navigator.vibrate(big?[30,50,80]:25)}catch(e){}}
+function xpDrain(x,y,t){var w=document.getElementById('hxw');w.classList.remove('gl','dr');void w.offsetWidth;w.classList.add('dr');if(reduce||!document.body.animate)return;var r=w.getBoundingClientRect(),sx=r.left+r.width*0.5,sy=r.top+r.height/2,s=document.createElement('span');s.className='xpf dn';s.textContent=t;s.style.left=sx+'px';s.style.top=sy+'px';document.body.appendChild(s);
+ var an=s.animate([{transform:'translate(-50%,-50%) scale(1.1)',opacity:1},{transform:'translate(calc(-50% + '+(x-sx)+'px),calc(-50% + '+(y-sy)+'px)) scale(.7)',opacity:.15}],{duration:750,easing:'cubic-bezier(.55,0,.9,.4)',fill:'forwards'});an.onfinish=function(){s.remove()}}
+function glowXP(){var w=document.getElementById('hxw');w.classList.remove('gl');void w.offsetWidth;w.classList.add('gl')}
+function xpFloat(x,y,t){if(reduce||!document.body.animate){glowXP();return}var s=document.createElement('span');s.className='xpf';s.textContent=t;s.style.left=x+'px';s.style.top=(y-10)+'px';document.body.appendChild(s);var r=document.getElementById('hxw').getBoundingClientRect(),tx=r.left+r.width*0.5-x,ty=r.top+r.height/2-(y-10);
+ var an=s.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:0},{transform:'translate(-50%,-150%) scale(1.1)',opacity:1,offset:.25},{transform:'translate(calc(-50% + '+tx+'px),calc(-50% + '+ty+'px)) scale(.6)',opacity:.3}],{duration:900,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});an.onfinish=function(){s.remove();glowXP()}}
+var fx=document.createElement('canvas'),fxc=fx.getContext('2d'),parts=[],fxDirty=false,DPR=1;
+fx.id='fx';document.body.appendChild(fx);
+function fxSize(){DPR=window.devicePixelRatio||1;fx.width=innerWidth*DPR;fx.height=innerHeight*DPR}
+fxSize();addEventListener('resize',fxSize);
+var FXC=['#378ADD','#1D9E75','#EF9F27','#D85A30','#7F77DD','#D4537E','#97C459'];
+function burst(x,y,n,wide){if(reduce)return;if(parts.length>400)parts.splice(0,parts.length-200);for(var i=0;i<n;i++){var a=wide?Math.random()*Math.PI*2:-Math.PI/2+(Math.random()-0.5)*2.2,sp=(wide?200:140)+Math.random()*(wide?380:220);parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(wide?120:60),r:Math.random()*6,vr:(Math.random()-0.5)*12,l:0,L:0.9+Math.random()*0.7,c:FXC[i%FXC.length],w:5+Math.random()*4,h:3+Math.random()*3})}}
+function fxStep(dt){
+ if(!parts.length){if(fxDirty){fxc.clearRect(0,0,fx.width,fx.height);fxDirty=false}return}
+ fxDirty=true;fxc.clearRect(0,0,fx.width,fx.height);
+ parts=parts.filter(function(p){p.l+=dt;if(p.l>p.L)return false;p.vy+=700*dt;p.vx*=0.99;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+  fxc.save();fxc.globalAlpha=Math.max(0,1-p.l/p.L);fxc.translate(p.x*DPR,p.y*DPR);fxc.rotate(p.r);fxc.fillStyle=p.c;fxc.fillRect(-p.w*DPR/2,-p.h*DPR/2,p.w*DPR,p.h*DPR);fxc.restore();return true});
+}
+function commit(i,fn,o){
+ var K=curKey(),xp0=totalXP(),d0=sessDone(i,K),b0=earned().filter(function(b){return b.ok}).map(function(b){return b.n});
+ fn();save();refresh();
+ if(!o)return;
+ var xp1=totalXP(),d1=sessDone(i,K),eb=earned().filter(function(b){return b.ok}),dx=xp1-xp0,big=[];
+ var cx=o.rc.left+o.rc.width/2,cy=o.rc.top+o.rc.height/2;
+ if(!o.up){if(dx<0){xpDrain(cx,cy,dx+' XP');try{if(navigator.vibrate)navigator.vibrate([12,40,12])}catch(e){}}
+  if(d0&&!d1){o.card.classList.remove('drc');void o.card.offsetWidth;o.card.classList.add('drc');toast('Sesi '+DN[i]+' belum tuntas lagi.')}
+  else if(lvOf(xp1)<lvOf(xp0))toast('Balik ke level '+lvOf(xp1)+'.');
+  else if(o.slotUndone){o.card.classList.remove('drc');void o.card.offsetWidth;o.card.classList.add('drc')}
+  return}
+ if(dx>0)xpFloat(cx,o.rc.top,'+'+dx+' XP');
+ if(lvOf(xp1)>lvOf(xp0))big.push('Level '+lvOf(xp1)+' · '+lvName(lvOf(xp1)));
+ if(!d0&&d1){var c=getCfg(K,i);big.push('Sesi '+DN[i]+' tuntas'+(c.fb&&c.run?', bonus hybrid +30 XP':''))}
+ var nb=eb.filter(function(b){return b0.indexOf(b.n)<0}).map(function(b){return b.n});if(nb.length)big.push('Badge baru: '+nb.join(', '));
+ if(big.length){burst(innerWidth/2,innerHeight*0.35,170,true);toast(big.join(' · '),true);buzz(1)}
+ else if(o.slotDone){burst(cx,cy,70);o.card.classList.remove('cel');void o.card.offsetWidth;o.card.classList.add('cel');toast(o.name+' kelar. '+CHEER[Math.floor(Math.random()*CHEER.length)]);buzz(0)}
+ else{burst(cx,cy,26);toast(CHEER[Math.floor(Math.random()*CHEER.length)]);buzz(0)}
+}
+
+var SEG=[['N','H'],['N','P'],['sL','sR'],['hL','hR'],['sL','eL'],['eL','wL'],['sR','eR'],['eR','wR'],['hL','kL'],['kL','fL'],['hR','kR'],['kR','fR']];
 function mk(t,p,par){var e=document.createElementNS(ns,t);for(var k in p)e.setAttribute(k,p[k]);par.appendChild(e);return e}
-var todayIdx=(new Date().getDay()+6)%7;
-var chips=document.getElementById('chips');
-PLAN.forEach(function(p,i){var b=document.createElement('button');b.className='chip'+(i===todayIdx?' today':'');b.onclick=function(){show(i)};chips.appendChild(b)});
-
-function refresh(){
- var K=curKey(),s=stat(K),xp=totalXP(),lv=Math.floor(xp/LVXP)+1,st=streak(),c=ctx();
- document.getElementById('lv').textContent='Level '+lv+' · '+lvName(lv);
- document.getElementById('stk').textContent=st?'Streak '+st+' minggu':'Streak belum mulai';
- document.getElementById('xb').style.width=((xp%LVXP)/LVXP*100)+'%';
- document.getElementById('xt').textContent=(xp%LVXP)+' / '+LVXP+' XP ke level '+(lv+1);
- document.getElementById('wn').textContent='Minggu ke-'+wn(K);
- document.getElementById('gt').textContent='Sesi minggu ini '+s.ses+' / 6 (target '+GOAL+')';
- document.getElementById('gb').style.width=Math.min(s.ses/GOAL,1)*100+'%';
- document.getElementById('qs').innerHTML=s.quests.map(function(q){var ok=q.v>=q.t,pct=Math.min(q.v/q.t,1)*100;return'<div class="q'+(ok?' ok':'')+'"><div class="qh"><span>'+q.n+'</span><span>'+(ok?'Selesai':f1(q.v)+' / '+f1(q.t))+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'}).join('');
- document.getElementById('pr').textContent='Rekor: lari '+f1(c.km)+' km dan '+c.reps+' reps dalam satu minggu';
- [].forEach.call(chips.children,function(ch,i){var dd=dayDone(i,K),full=dd[1]>0&&dd[0]===dd[1];ch.textContent=PLAN[i].d+(full?' ✓':'');ch.classList.toggle('full',full);ch.classList.toggle('on',i===cur)});
- var q=dayDone(cur,K);document.getElementById('pb').style.width=(q[1]?q[0]/q[1]*100:0)+'%';
- document.getElementById('wr').textContent='· '+rng(K);
- document.getElementById('mg').innerHTML=[[s.ses+' / 6','Sesi selesai'],[s.sets,'Total set'],[s.reps,'Total reps'],[f1(s.km),'Km lari']].map(function(m){return'<div class="m"><b>'+m[0]+'</b><span>'+m[1]+'</span></div>'}).join('');
- document.getElementById('sl').innerHTML=s.ord.length?lines(s):'<p class="sm">Belum ada latihan minggu ini. Mulai dari set atau lari pertama.</p>';
- document.getElementById('bgs').innerHTML=earned().map(function(b){return'<span class="b'+(b.ok?'':' lk')+'" title="'+b.d+'">'+b.n+'</span>'}).join('');
- document.getElementById('hist').innerHTML=Object.keys(store.w).filter(function(k){return k!==K}).sort().reverse().map(function(k){
-  var x=stat(k);if(!x.ord.length)return'';
-  return'<details><summary>'+rng(k)+' · '+x.ses+'/6 sesi · '+f1(x.km)+' km · '+x.reps+' reps</summary>'+lines(x)+'</details>';
- }).join('')||'<p class="sm">Belum ada riwayat. Minggu ini masuk sini mulai Senin depan.</p>';
+function pose(X,e,eR){
+ var A=X.a,B=X.b,la=X.la,lb=X.lb;
+ function pt(i,ph,s){if(i>8&&A.length<22)i-=6;return[A[i*2]+(B[i*2]-A[i*2])*ph-80,A[i*2+1]+(B[i*2+1]-A[i*2+1])*ph,s]}
+ function L(k,ph){return la[k]+(lb[k]-la[k])*ph}
+ var H=pt(0,e,0),N=pt(1,e,0),P=pt(2,e,0),lg=X.legs==='alt';
+ return{H:H,N:N,P:P,sL:[N[0],N[1],-L('sh',e)],sR:[N[0],N[1],L('sh',eR)],eL:pt(3,e,-L('el',e)),wL:pt(4,e,-L('wr',e)),eR:pt(9,eR,L('el',eR)),wR:pt(10,eR,L('wr',eR)),hL:[P[0],P[1],-L('hp',e)],hR:[P[0],P[1],L('hp',e)],kL:lg?pt(7,1-e,-L('kn',e)):pt(5,e,-L('kn',e)),fL:lg?pt(8,1-e,-L('ft',e)):pt(6,e,-L('ft',e)),kR:pt(7,e,L('kn',e)),fR:pt(8,e,L('ft',e))};
 }
-
-function show(i){
- cur=i;figs=[];
- var P=PLAN[i],K=curKey();
- document.getElementById('ttl').textContent=P.f+' · '+P.t;
- var tg=document.getElementById('tag');tg.textContent=P.ex.length?P.ex.length+' gerakan':'Libur';tg.className='tag '+P.k;
- document.getElementById('nt').innerHTML='<div class="note">'+P.nt+'</div>';
- var g=document.getElementById('g');g.innerHTML='';
- P.ex.forEach(function(e,j){
-  var x=EX[e.id],dk=i+'-'+j;
-  var lab=e.u==='km'?'Target '+f1(tgt(e.m,K))+' km':(e.s+' x '+e.r+(e.u==='s'?' detik':'')+(e.k>1?' per kaki':''));
-  var d=document.createElement('div');d.className='card';
-  d.innerHTML='<svg viewBox="0 0 160 110" role="img" aria-label="Animasi '+x.n+'"></svg><div class="nm">'+x.n+' <span>· '+lab+'</span></div><p>'+x.c+'</p><div class="w">'+x.w+'</div><div class="pills"></div>';
-  g.appendChild(d);
-  var svg=d.querySelector('svg'),q=x.eq||{},pl=d.querySelector('.pills');
-  function paint(){
-   pl.innerHTML='';var D=wd(K);
-   if(e.u==='km'){
-    var t=tgt(e.m,K),cv=+D[dk]||0,inp=document.createElement('input'),btn=document.createElement('button');
-    inp.type='number';inp.step='0.1';inp.min='0';inp.max='99';inp.inputMode='decimal';inp.placeholder='km';inp.className='kin';inp.value=cv?f1(cv):'';
-    btn.className='pill'+(cv>=t?' on':'');btn.textContent=cv>=t?'Selesai':'Simpan';
-    btn.onclick=function(){var v=parseFloat(inp.value);if(!(v>=0&&v<=99)){note('Isi jarak dalam km, misalnya 3.2.');return}commit(i,function(){wd(K)[dk]=v});paint()};
-    pl.appendChild(inp);pl.appendChild(btn);
-    d.classList.toggle('done',cv>=t);return;
-   }
-   var dn=Math.min(D[dk]||0,e.s);d.classList.toggle('done',dn>=e.s);
-   for(var n=1;n<=e.s;n++)(function(n){var b=document.createElement('button');b.className='pill'+(n<=dn?' on':'');b.textContent='Set '+n;
-    b.onclick=function(){commit(i,function(){var DD=wd(K),c=Math.min(DD[dk]||0,e.s);DD[dk]=c>=n?n-1:n});paint()};pl.appendChild(b)})(n);
-  }
-  paint();
-  mk('line',{x1:10,y1:97,x2:150,y2:97,style:'stroke:var(--bd)'},svg);
-  (q.d||[]).forEach(function(l){mk('line',{x1:l[0],y1:l[1],x2:l[2],y2:l[3],style:'stroke:var(--tx2);stroke-width:3','stroke-linecap':'round'},svg)});
-  var cab=null;
-  if(q.cab){mk('circle',{cx:q.cab[0],cy:q.cab[1],r:3,style:'fill:var(--tx2)'},svg);cab=mk('line',{style:'stroke:var(--tx2);stroke-width:1'},svg)}
-  var ls=S.map(function(){return mk('line',{'stroke-linecap':'round',style:'stroke:var(--tx);stroke-width:3'},svg)});
-  var hd=mk('circle',{r:7,style:'fill:var(--card);stroke:var(--tx);stroke-width:3'},svg);
-  var eq=null;
-  if(q.t==='db')eq=mk('rect',{width:16,height:7,rx:2,style:'fill:var(--acbg);stroke:var(--ac);stroke-width:2'},svg);
-  if(q.t==='bb')eq=mk('circle',{r:6,style:'fill:var(--acbg);stroke:var(--ac);stroke-width:2'},svg);
-  var f={x:x,q:q,ls:ls,h:hd,eq:eq,cab:cab,t:0,p:false};figs.push(f);
-  svg.onclick=function(){f.p=!f.p};
- });
- refresh();
+function viewName(a){a=((a%360)+360)%360;var best=VIEWS[0],bd=999;VIEWS.forEach(function(v){var d=Math.abs(((a-v[0]+540)%360)-180);if(d<bd){bd=d;best=v}});return best[1]}
+function fig(svg,X){
+ var f={X:X,t:0,p:false,ang:store.view,tgt:null,svg:svg,pool:{line:[],ell:[]},used:null,drag:null};
+ mk('line',{x1:6,y1:97,x2:154,y2:97,style:'stroke:var(--bd)'},svg);
+ f.lab=mk('text',{x:6,y:12,style:'font-size:9px;fill:var(--tx2)'},svg);
+ f.seg=SEG.map(function(){return mk('line',{'stroke-linecap':'round'},svg)});
+ f.head=mk('circle',{r:7,style:'fill:var(--card);stroke:var(--tx);stroke-width:3'},svg);
+ f.eye=[mk('circle',{r:1.3,style:'fill:var(--tx)'},svg),mk('circle',{r:1.3,style:'fill:var(--tx)'},svg)];
+ svg.addEventListener('pointerdown',function(ev){f.drag={x:ev.clientX,y:ev.clientY,a:f.ang,m:false,id:ev.pointerId}});
+ svg.addEventListener('pointermove',function(ev){var d=f.drag;if(!d)return;var dx=ev.clientX-d.x;if(!d.m&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(ev.clientY-d.y)){d.m=true;try{svg.setPointerCapture(d.id)}catch(e){}}if(d.m){f.tgt=null;f.ang=d.a+dx*1.4}});
+ svg.addEventListener('pointerup',function(){if(f.drag&&!f.drag.m)f.p=!f.p;f.drag=null});
+ svg.addEventListener('pointercancel',function(){f.drag=null});
+ figs.push(f);return f;
 }
+function pget(f,kind){var a=f.pool[kind],el=a[f.used[kind]];if(!el){el=mk(kind==='line'?'line':'ellipse',kind==='line'?{'stroke-linecap':'round'}:{},f.svg);a.push(el)}f.used[kind]++;el.style.display='';return el}
 function draw(f){
- var X=f.x,e=(1-Math.cos(2*Math.PI*f.t/X.T))/2;
- var p=X.a.map(function(v,i){return v+(X.b[i]-v)*e});
- f.ls.forEach(function(l,i){var a=S[i][0],b=S[i][1];l.setAttribute('x1',p[a*2]);l.setAttribute('y1',p[a*2+1]);l.setAttribute('x2',p[b*2]);l.setAttribute('y2',p[b*2+1])});
- f.h.setAttribute('cx',p[0]);f.h.setAttribute('cy',p[1]-4);
- if(f.eq){
-  var q=f.q,cx=p[q.j*2]+(q.dx||0),cy=p[q.j*2+1]+(q.dy||0);
-  if(q.t==='db'){f.eq.setAttribute('x',cx-8);f.eq.setAttribute('y',cy-3.5)}
-  else{f.eq.setAttribute('cx',cx);f.eq.setAttribute('cy',cy)}
-  if(f.cab){f.cab.setAttribute('x1',q.cab[0]);f.cab.setAttribute('y1',q.cab[1]);f.cab.setAttribute('x2',cx);f.cab.setAttribute('y2',cy)}
+ var X=f.X,e=(1-Math.cos(2*Math.PI*f.t/X.T))/2,eR=X.sw?1-e:e;
+ var J=pose(X,e,eR),th=f.ang*Math.PI/180,C=Math.cos(th),Sn=Math.sin(th),items=[];
+ function P(p){return[80+p[0]*C+p[2]*Sn,p[1],-p[0]*Sn+p[2]*C]}
+ f.used={line:0,ell:0};
+ SEG.forEach(function(sg,i){var a=P(J[sg[0]]),b=P(J[sg[1]]),el=f.seg[i],dd=(a[2]+b[2])/2,far=dd<-2;
+  el.setAttribute('x1',a[0]);el.setAttribute('y1',a[1]);el.setAttribute('x2',b[0]);el.setAttribute('y2',b[1]);
+  el.style.stroke=far?'var(--tx2)':'var(--tx)';el.style.strokeWidth=far?'2.5':'3';items.push([dd,el])});
+ var hc=[J.H[0],J.H[1]-4,0],h=P(hc);f.head.setAttribute('cx',h[0]);f.head.setAttribute('cy',h[1]);items.push([h[2],f.head]);
+ var vf=J.H[0]-J.N[0],vu=J.H[1]-J.N[1],ln=Math.sqrt(vf*vf+vu*vu)||1,ff=-vu/ln,fu=vf/ln;
+ [-2.5,2.5].forEach(function(sd,k){var p=P([hc[0]+ff*4,hc[1]+fu*4,sd]),el=f.eye[k];el.setAttribute('cx',p[0]);el.setAttribute('cy',p[1]);el.style.display=p[2]>h[2]+0.3?'':'none';items.push([h[2]+0.01,el])});
+ function ln3(a,b,col,w){var A=P(a),B=P(b),el=pget(f,'line');el.setAttribute('x1',A[0]);el.setAttribute('y1',A[1]);el.setAttribute('x2',B[0]);el.setAttribute('y2',B[1]);el.style.stroke=col;el.style.strokeWidth=w;items.push([(A[2]+B[2])/2,el])}
+ function el3(c,rx,ry,col){var p=P(c),el=pget(f,'ell');el.setAttribute('cx',p[0]);el.setAttribute('cy',p[1]);el.setAttribute('rx',rx);el.setAttribute('ry',ry);el.style.fill=col?col:'var(--acbg)';el.style.stroke='var(--ac)';el.style.strokeWidth='1.5';items.push([p[2]+0.02,el])}
+ function db(p){ln3([p[0],p[1],p[2]-5],[p[0],p[1],p[2]+5],'var(--ac)',2);[-5,5].forEach(function(o){el3([p[0],p[1],p[2]+o],Math.max(1.2,3.5*Math.abs(C)),3.5)})}
+ var q=X.eq;
+ if(q){
+  var cen=q.at?[J[q.at][0]+(q.df||0),J[q.at][1]+(q.du||0),0]:[(J.wL[0]+J.wR[0])/2,(J.wL[1]+J.wR[1])/2,0];
+  if(q.t==='bb'){ln3([cen[0],cen[1],-28],[cen[0],cen[1],28],'var(--ac)',2);[-23,23].forEach(function(o){el3([cen[0],cen[1],o],Math.max(1.5,6*Math.abs(C)),6)})}
+  else if(q.t==='db'){db(J.wL);db(J.wR)}else if(q.t==='db1')db(cen);else if(q.t==='dbR')db(J.wR);
+  if(q.cab){var an=[q.cab[0],q.cab[1],0];ln3(an,cen,'var(--tx2)',1);el3(an,2.5,2.5,'var(--tx2)')}
  }
+ (X.d||[]).forEach(function(l){ln3([l[0]-80,l[1],0],[l[2]-80,l[3],0],'var(--tx2)',3)});
+ ['line','ell'].forEach(function(k){for(var i=f.used[k];i<f.pool[k].length;i++)f.pool[k][i].style.display='none'});
+ items.sort(function(a,b){return a[0]-b[0]});
+ items.forEach(function(it){f.svg.appendChild(it[1])});
+ var vn=viewName(f.ang);if(f.lab.textContent!==vn)f.lab.textContent=vn;
 }
 var last=0;
 function loop(ms){
  var dt=Math.min((ms-last)/1000,0.1);last=ms;
- figs.forEach(function(f){if(reduce)f.t=f.x.T/2;else if(!f.p)f.t+=dt;draw(f)});
+ figs.forEach(function(f){
+  if(f.tgt!==null){var df=((f.tgt-f.ang+540)%360)-180;f.ang+=df*Math.min(1,dt*8);if(Math.abs(df)<0.5){f.ang=f.tgt;f.tgt=null}}
+  else if(spin&&!f.drag)f.ang+=45*dt;
+  if(reduce)f.t=f.X.T/2;else if(!f.p)f.t+=dt;draw(f)});
+ fxStep(dt);
  requestAnimationFrame(loop);
 }
 
-function note(t){document.getElementById('msg').textContent=t}
+var todayIdx=(new Date().getDay()+6)%7;
+var chips=document.getElementById('chips');
+DS.forEach(function(p,i){var b=document.createElement('button');b.className='chip'+(i===todayIdx?' today':'');b.onclick=function(){show(i)};chips.appendChild(b)});
+var vw=document.getElementById('vw');
+vw.innerHTML='<span class="sm">Sudut</span>'+VIEWS.map(function(v){return'<button class="sb" data-a="'+v[0]+'">'+v[1]+'</button>'}).join('')+'<button class="sb" data-a="spin">Putar</button>';
+[].forEach.call(vw.querySelectorAll('button'),function(b){b.onclick=function(){var a=b.getAttribute('data-a');if(a==='spin'){spin=!spin}else{spin=false;store.view=+a;save();figs.forEach(function(f){f.tgt=+a})}paintVw()}});
+function paintVw(){[].forEach.call(vw.querySelectorAll('button'),function(b){var a=b.getAttribute('data-a');b.classList.toggle('on',a==='spin'?spin:(!spin&&+a===store.view))})}
+
+function refresh(){
+ var K=curKey(),s=stat(K),xp=totalXP(),lv=lvOf(xp),st=streak(),c=ctx();
+ document.getElementById('lv').textContent='Level '+lv+' · '+lvName(lv);
+ document.getElementById('stk').textContent=st?'Streak '+st+' minggu':'Belum ada streak';
+ document.getElementById('wn').textContent='Minggu ke-'+wn(K)+' · '+(LVXP-xp%LVXP)+' XP lagi ke level '+(lv+1);
+ document.getElementById('gt').textContent=s.days?'Sesi kelar '+s.ses+' dari '+s.days+' · target '+s.st:'Belum ada hari latihan minggu ini';
+ document.getElementById('gb').style.width=Math.min(s.ses/s.st,1)*100+'%';
+ document.getElementById('qs').innerHTML=s.quests.map(function(q){var ok=q.v>=q.t,pct=Math.min(q.v/q.t,1)*100;return'<div class="q'+(ok?' ok':'')+'"><div class="qh"><span>Quest: '+q.n+'</span><span>'+(ok?'Selesai':f2(q.v)+' / '+q.t)+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'}).join('');
+ document.getElementById('pr').textContent='Rekor seminggu: '+c.km+' km lari, '+c.reps+' reps';
+ [].forEach.call(chips.children,function(ch,i){var dd=dayParts(i,K),full=dd[1]>0&&dd[0]===dd[1];ch.innerHTML=DS[i]+(full?' ✓':'')+'<small>'+cfgShort(getCfg(K,i))+'</small>';ch.classList.toggle('full',full);ch.classList.toggle('on',i===cur)});
+ var q=dayParts(cur,K);document.getElementById('pb').style.width=(q[1]?q[0]/q[1]*100:0)+'%';
+ document.getElementById('wr').textContent='· '+rng(K);
+ var mg=document.getElementById('mg');if(!mg.children.length)mg.innerHTML=['Sesi kelar','Total set','Total reps','Km lari'].map(function(l){return'<div class="m"><b></b><span>'+l+'</span></div>'}).join('');
+ document.getElementById('hlv').textContent='Lv '+lv;document.getElementById('hxb').style.width=((xp%LVXP)/LVXP*100)+'%';tween(document.getElementById('hxt'),xp%LVXP,0,function(v){return v+'/'+LVXP+' XP'});tween(document.getElementById('hse'),s.ses,0,function(v){return v+'/'+s.days});tween(document.getElementById('hst'),s.sets);tween(document.getElementById('hrp'),s.reps);tween(document.getElementById('hkm'),s.km,1);
+ var bs=mg.querySelectorAll('b');tween(bs[0],s.ses,0,function(v){return v+' / '+s.days});tween(bs[1],s.sets);tween(bs[2],s.reps);tween(bs[3],s.km,1);
+ document.getElementById('sl').innerHTML=s.ord.length?lines(s):'<p class="sm">Belum ada yang dicentang. Mulai dari set pertama aja.</p>';
+ document.getElementById('bgs').innerHTML=earned().map(function(b){return'<span class="b'+(b.ok?'':' lk')+'" title="'+b.d+'">'+b.n+'</span>'}).join('');
+ document.getElementById('hist').innerHTML=Object.keys(store.w).filter(function(k){return k!==K}).sort().reverse().map(function(k){
+  var x=stat(k);if(!x.ord.length)return'';
+  return'<details><summary>'+rng(k)+' · '+x.ses+'/'+x.days+' sesi · '+x.km+' km · '+x.reps+' reps</summary>'+lines(x)+'</details>';
+ }).join('')||'<p class="sm">Masih kosong. Minggu ini bakal muncul di sini mulai Senin depan.</p>';
+}
+
+function setCfg(i,k2,v){var K=curKey(),W=wd(K),c=cp(W.c[i]);c[k2]=v;W.c[i]=c;store.def[i]=cp(c);save();show(i)}
+function cardShell(g,X,lab,extra){
+ var d=document.createElement('div');d.className='card';
+ d.innerHTML='<svg viewBox="0 0 160 110" role="img" aria-label="Animasi '+X.n+'"></svg><div class="nm">'+X.n+' <span>· '+lab+'</span></div>'+(extra||'')+'<p>'+X.c+'</p><div class="w">'+X.w+'</div><div class="pills"></div>';
+ g.appendChild(d);fig(d.querySelector('svg'),X);return d;
+}
+function fbCard(g,i,K,wid,e,j){
+ var kk=i+'|'+wid+'|'+j,base=EX[e.id],lite=isLite(K,kk,e.id),X=lite?EX[base.lite]:base;
+ var lab=e.s+' x '+e.r+(e.u==='s'?' detik':'')+(e.k>1?' per kaki':'');
+ var d=cardShell(g,X,lab,lite?'<div class="lt">Versi ringan · '+base.n+'</div>':''),pl=d.querySelector('.pills');
+ if(base.lite){var ab=document.createElement('button');ab.className='alt';ab.textContent=lite?'Balik ke versi normal':'Terlalu berat? Coba versi ringan';ab.onclick=function(){var W=wd(K);W.s[kk+'~']=lite?0:1;store.lp[e.id]=!lite;save();show(i)};d.appendChild(ab)}
+function paint(pop,dr0,dr1){
+  pl.innerHTML='';var dn=Math.min(sv(K,kk),e.s);d.classList.toggle('done',dn>=e.s);
+  for(var n=1;n<=e.s;n++)(function(n){var b=document.createElement('button');b.className='pill'+(n<=dn?' on':'')+(n===pop?' pop':'')+(dr0&&n>=dr0&&n<=dr1?' drn':'');b.innerHTML=(n<=dn?CK:'')+'Set '+n;
+   b.onclick=function(){var rc=b.getBoundingClientRect(),c0=Math.min(sv(K,kk),e.s),nv=c0>=n?n-1:n;
+    commit(i,function(){var W=wd(K),li=isLite(K,kk,e.id);W.s[kk]=nv;W.s[kk+'~']=li?1:0},{rc:rc,up:nv>c0,slotDone:nv>=e.s&&c0<e.s,slotUndone:c0>=e.s&&nv<e.s,card:d,name:X.n});if(nv>c0)paint(n);else paint(0,nv+1,c0)};
+   pl.appendChild(b)})(n);
+ }
+ paint(0);
+}
+function cleanKm(s){s=String(s).replace(/,/g,'.').replace(/[^0-9.]/g,'');var i=s.indexOf('.');if(i>=0)s=s.slice(0,i+1)+s.slice(i+1).replace(/\./g,'');var a=s.split('.');a[0]=a[0].slice(0,2);if(a.length>1)a[1]=a[1].slice(0,2);return a.join('.')}
+function parseKm(s){s=String(s).trim();if(!/^\d{1,2}(\.\d{1,2})?$/.test(s))return null;var v=parseFloat(s);return v<=99?f2(v):null}
+function runCard(g,i,K,type){
+ var kk=i+'|run',t=tgt(type,K);
+ var d=cardShell(g,EX.run,RUN[type].n+' · target '+t+' km'),pl=d.querySelector('.pills');
+ var inp=document.createElement('input'),btn=document.createElement('button'),rp=document.createElement('div');
+ inp.type='text';inp.inputMode='decimal';inp.placeholder='km, mis. 3.25';inp.className='kin';inp.setAttribute('aria-label','Jarak lari dalam km');
+ btn.className='pill';rp.className='sm';rp.style.marginTop='6px';
+ pl.appendChild(inp);pl.appendChild(btn);d.appendChild(rp);
+ function paint(pop){var cv=sv(K,kk);inp.value=cv?String(cv):'';btn.innerHTML=cv>=t?CK+'Tersimpan':'Simpan';btn.className='pill'+(cv>=t?' on':'')+(pop===true?' pop':pop==='dn'?' drn':'');d.classList.toggle('done',cv>=t);
+  rp.textContent=cv?'Tercatat '+cv+' dari '+t+' km'+(cv>=t?' · target aman':' · kurang '+f2(t-cv)+' km lagi'):''}
+ function go(){var v=parseKm(inp.value);if(v===null){toast('Tulis jaraknya pakai titik, maks 2 desimal. Contoh: 3.25');return}
+  var rc=btn.getBoundingClientRect(),c0=sv(K,kk);commit(i,function(){wd(K).s[kk]=v},{rc:rc,up:v>c0,slotDone:v>=t&&c0<t,slotUndone:c0>=t&&v<t,card:d,name:'Lari'});paint(v>c0?true:v<c0?'dn':false)}
+ btn.onclick=go;inp.onkeydown=function(ev){if(ev.key==='Enter')go()};inp.oninput=function(){var v=inp.value,c=cleanKm(v);if(c!==v){var pos=inp.selectionStart-(v.length-c.length);inp.value=c;try{inp.setSelectionRange(Math.max(0,pos),Math.max(0,pos))}catch(e){}}};
+ paint(false);
+}
+var lastShown=-1;
+function show(i){
+ var anim=i!==lastShown,dir=lastShown<0?0:(i>lastShown?1:-1);lastShown=i;
+ cur=i;figs=[];
+ var K=curKey(),c=getCfg(K,i);
+ document.getElementById('ttl').textContent=DN[i]+' · '+cfgLabel(c);
+ var tg=document.getElementById('tag');tg.textContent=c.fb&&c.run?'Hybrid':c.fb?'Full body':c.run?'Lari':'Libur';tg.className='tag '+(c.fb?'fb':c.run?'rn':'rs');
+ function row(lab,opts,k2,val){return'<div class="cr"><span class="sm">'+lab+'</span><div class="seg">'+opts.map(function(o){return'<button class="sb'+(o[0]===val?' on':'')+'" data-k="'+k2+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div></div>'}
+ var cf=document.getElementById('cfg');
+ cf.innerHTML='<div class="sm">Hari ini latihan apa? Boleh dua-duanya.</div>'+row('Full body',[['','Tidak'],['A','A'],['B','B'],['C','C']],'fb',c.fb)+row('Lari',[['','Tidak'],['easy','Santai'],['int','Interval'],['long','Panjang']],'run',c.run);
+ [].forEach.call(cf.querySelectorAll('button'),function(b){b.onclick=function(){setCfg(i,b.getAttribute('data-k'),b.getAttribute('data-v'))}});
+ var nts=[];if(c.fb)nts.push(WK[c.fb].nt);if(c.run)nts.push(RUN[c.run].nt);if(c.fb&&c.run)nts.push('Angkat beban dulu, lari belakangan.');
+ document.getElementById('nt').innerHTML='<div class="note">'+(nts.length?nts.join(' '):'Hari santai. Jalan kaki 20–30 menit dan stretching udah cukup, ototnya tumbuh pas istirahat. Kalau tetap mau gerak, pilih latihan di atas.')+'</div>';
+ vw.style.display=(c.fb||c.run)?'':'none';
+ var g=document.getElementById('g');g.innerHTML='';
+ if(c.fb)WK[c.fb].ex.forEach(function(e,j){fbCard(g,i,K,c.fb,e,j)});
+ if(c.run)runCard(g,i,K,c.run);
+ if(anim&&!reduce){var els=[document.getElementById('nt')].concat([].slice.call(g.children));els.forEach(function(el,n){el.style.setProperty('--dx',dir);el.style.animationDelay=(n*45)+'ms';el.classList.remove('in');void el.offsetWidth;el.classList.add('in');setTimeout(function(){el.classList.remove('in');el.style.animationDelay=''},560+n*45)})}
+ paintVw();refresh();
+}
+
 function shareText(){
- var K=curKey(),s=stat(K),xp=totalXP(),lv=Math.floor(xp/LVXP)+1,st=streak();
- var L=['Workout minggu ini ('+rng(K)+', minggu ke-'+wn(K)+')',s.ses+'/6 sesi · '+s.sets+' set · '+s.reps+' reps · '+f1(s.km)+' km lari','Quest: '+s.qd+'/3 · Level '+lv+' '+lvName(lv)+(st?' · streak '+st+' minggu':'')];
+ var K=curKey(),s=stat(K),lv=lvOf(totalXP()),st=streak();
+ var L=['Workout minggu ini ('+rng(K)+', minggu ke-'+wn(K)+')',s.ses+'/'+s.days+' sesi · '+s.sets+' set · '+s.reps+' reps · '+s.km+' km lari','Quest '+s.qd+'/'+s.quests.length+' · Level '+lv+' '+lvName(lv)+(st?' · streak '+st+' minggu':'')];
  if(s.ord.length){L.push('');s.ord.forEach(function(id){var l=sumLine(id,s.per[id]);L.push('- '+l[0]+': '+l[1])})}
  var b=earned().filter(function(x){return x.ok}).map(function(x){return x.n});
  if(b.length){L.push('');L.push('Badge: '+b.join(', '))}
@@ -320,58 +531,51 @@ function shareText(){
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function card(){
- var K=curKey(),s=stat(K),xp=totalXP(),lv=Math.floor(xp/LVXP)+1,st=streak();
+ var K=curKey(),s=stat(K),lv=lvOf(totalXP()),st=streak();
  var cv=document.createElement('canvas');cv.width=900;cv.height=1350;var c=cv.getContext('2d');
  var F='system-ui,-apple-system,Segoe UI,sans-serif';
  c.fillStyle='#1f1e1d';c.fillRect(0,0,900,1350);
- c.fillStyle='#85B7EB';c.font='500 30px '+F;c.fillText('WORKOUT MINGGU KE-'+wn(K),60,100);
+ c.fillStyle='#85B7EB';c.font='500 30px '+F;c.fillText('GYMLOG · MINGGU KE-'+wn(K),60,100);
  c.fillStyle='#f1efe8';c.font='500 64px '+F;c.fillText(rng(K),60,180);
- [[s.ses+'/6','sesi'],[s.sets,'set'],[s.reps,'reps']].forEach(function(b,i){var x=60+i*270;c.fillStyle='#2a2927';rr(c,x,230,250,170,24);c.fill();c.fillStyle='#f1efe8';c.font='500 76px '+F;c.fillText(''+b[0],x+26,330);c.fillStyle='#a8a69d';c.font='28px '+F;c.fillText(b[1],x+26,378)});
+ [[s.ses+'/'+s.days,'sesi'],[s.sets,'set'],[s.reps,'reps']].forEach(function(b,i){var x=60+i*270;c.fillStyle='#2a2927';rr(c,x,230,250,170,24);c.fill();c.fillStyle='#f1efe8';c.font='500 76px '+F;c.fillText(''+b[0],x+26,330);c.fillStyle='#a8a69d';c.font='28px '+F;c.fillText(b[1],x+26,378)});
  c.fillStyle='#2a2927';rr(c,60,430,780,120,24);c.fill();
- c.fillStyle='#FAC775';c.font='500 44px '+F;c.fillText(f1(s.km)+' km lari',90,505);
+ c.fillStyle='#FAC775';c.font='500 44px '+F;c.fillText(s.km+' km lari',90,505);
  c.fillStyle='#C0DD97';c.font='500 36px '+F;c.textAlign='right';c.fillText('Level '+lv+' · '+lvName(lv),810,490);
- c.fillStyle='#a8a69d';c.font='26px '+F;c.fillText('Quest '+s.qd+'/3'+(st?' · streak '+st:''),810,528);c.textAlign='left';
+ c.fillStyle='#a8a69d';c.font='26px '+F;c.fillText('Quest '+s.qd+'/'+s.quests.length+(st?' · streak '+st:''),810,528);c.textAlign='left';
  c.fillStyle='#f1efe8';c.font='500 32px '+F;c.fillText('Latihan',60,620);
  var y=675;
- if(!s.ord.length){c.fillStyle='#a8a69d';c.font='30px '+F;c.fillText('Belum ada latihan minggu ini',60,y)}
+ if(!s.ord.length){c.fillStyle='#a8a69d';c.font='30px '+F;c.fillText('Belum ada yang dicentang minggu ini',60,y)}
  s.ord.slice(0,9).forEach(function(id){var l=sumLine(id,s.per[id]);
   c.fillStyle='#f1efe8';c.font='30px '+F;c.fillText(l[0],60,y);
   c.fillStyle='#a8a69d';c.font='26px '+F;c.textAlign='right';c.fillText(l[1],840,y);c.textAlign='left';
   c.fillStyle='#3d3c39';c.fillRect(60,y+14,780,1);y+=50});
- var bd=earned().filter(function(x){return x.ok});
- var bx2=60,by=1190;
- c.font='500 26px '+F;
- bd.forEach(function(b){var w=c.measureText(b.n).width+36;if(bx2+w>840){bx2=60;by+=56}
+ var bx2=60,by=1190;c.font='500 26px '+F;
+ earned().filter(function(x){return x.ok}).forEach(function(b){var w=c.measureText(b.n).width+36;if(bx2+w>840){bx2=60;by+=56}
   c.fillStyle='#27500A';rr(c,bx2,by-32,w,44,12);c.fill();c.fillStyle='#C0DD97';c.fillText(b.n,bx2+18,by);bx2+=w+12});
  c.fillStyle='#6b6a66';c.font='24px '+F;c.fillText('Full body + lari · dumbbell, barbell, pull down',60,1310);
  return cv;
 }
-function dl(url){var a=document.createElement('a');a.href=url;a.download='workout-minggu-ini.png';document.body.appendChild(a);a.click();a.remove()}
 document.getElementById('shi').onclick=function(){
  var url=card().toDataURL('image/png');
  var bin=atob(url.split(',')[1]),arr=new Uint8Array(bin.length);
  for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
- var f=new File([new Blob([arr],{type:'image/png'})],'workout-minggu-ini.png',{type:'image/png'});
- if(navigator.canShare&&navigator.canShare({files:[f]})){
-  navigator.share({files:[f],text:shareText()}).catch(function(){note('Share dibatalkan.')});
-  return;
- }
- window.open(url,'_blank');
- note('Tahan gambar di tab baru, lalu pilih Simpan Gambar.');
+ var f=new File([new Blob([arr],{type:'image/png'})],'gymlog-minggu-ini.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:shareText()}).catch(function(){});return}
+ window.open(url,'_blank');note('Gambarnya kebuka di tab baru. Tahan, lalu Simpan Gambar.');
 };
 document.getElementById('sht').onclick=function(){
  var t=shareText(),box=document.getElementById('ta');
- function fb(){box.innerHTML='<textarea readonly></textarea>';var a=box.firstChild;a.value=t;a.focus();a.select();note('Blok teks lalu salin manual.')}
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){box.innerHTML='';note('Teks tersalin.')},fb)}else fb();
+ function fb(){box.innerHTML='<textarea readonly></textarea>';var a=box.firstChild;a.value=t;a.focus();a.select();note('Blok teksnya, lalu salin manual.')}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){box.innerHTML='';note('Teks udah disalin.')},fb)}else fb();
 };
 document.getElementById('rst').onclick=function(){
- if(confirm('Reset catatan minggu ini? Riwayat minggu lalu tetap aman.')){delete store.w[curKey()];save();show(cur);note('Minggu ini direset.')}
+ if(confirm('Reset catatan minggu ini? Minggu sebelumnya tetap aman.')){delete store.w[curKey()];save();show(cur);note('Minggu ini mulai dari nol lagi.')}
 };
 document.getElementById('exp').onclick=function(){
- var n='workout-data-'+curKey()+'.json';
- var b=new Blob([JSON.stringify({app:'workout-tracker',v:4,start:store.start,w:store.w})],{type:'application/json'});
+ var n='gymlog-data-'+curKey()+'.json';
+ var b=new Blob([JSON.stringify({app:'workout-tracker',v:5,start:store.start,def:store.def,w:store.w})],{type:'application/json'});
  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();
- note('Data diekspor ke '+n+'.');
+ note('Tersimpan sebagai '+n);
 };
 document.getElementById('imp').onclick=function(){document.getElementById('fi').click()};
 document.getElementById('fi').onchange=function(){
@@ -380,29 +584,30 @@ document.getElementById('fi').onchange=function(){
  r.onload=function(){
   try{
    var o=JSON.parse(r.result);
-   if(!o||o.app!=='workout-tracker'||typeof o.w!=='object')throw 0;
+   if(!o||o.app!=='workout-tracker'||typeof o.w!=='object'||!o.w)throw 0;
    var wk=0,ch=0;
-   if(o.start&&/^\d{4}-\d{2}-\d{2}$/.test(o.start)&&o.start<store.start)store.start=o.start;
+   if(typeof o.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.start)&&o.start<store.start)store.start=o.start;
    for(var k in o.w){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||typeof o.w[k]!=='object'||!o.w[k])continue;
-    var D=wd(k);wk++;
-    for(var dk in o.w[k]){
-     if(!/^\d-\d$/.test(dk))continue;
-     var en=PLAN[+dk[0]]&&PLAN[+dk[0]].ex[+dk[2]];if(!en)continue;
-     var v=o.w[k][dk];
-     if(en.u==='km'){if(o.v<4||typeof v!=='number'||v<0||v>99)continue}
-     else if(typeof v!=='number'||v<0||v>10)continue;
-     var nv=en.u==='km'?v:Math.floor(v);
-     if(nv>(D[dk]||0)){D[dk]=nv;ch++}
+    var src=o.v>=5?o.w[k]:fromLegacy(o.w[k],o.v||3);
+    if(!src.s||typeof src.s!=='object')continue;
+    if(!store.w[k])store.w[k]={c:validCfg(src.c)?src.c.map(cp):copyT(),s:{}};
+    var D=store.w[k].s;wk++;
+    for(var kk in src.s){
+     var v=src.s[kk];if(typeof v!=='number'||!(v>=0))continue;
+     var m=/^([0-6])\|([ABC])\|(\d)(~?)$/.exec(kk);
+     if(m){var e=WK[m[2]].ex[+m[3]];if(!e)continue;if(m[4]){if(!(kk in D)&&(v===0||v===1)){D[kk]=v;ch++}continue}var nv=Math.min(Math.floor(v),e.s);if(nv>(D[kk]||0)){D[kk]=nv;ch++}continue}
+     if(/^[0-6]\|run$/.test(kk)&&v<=99){var km=f2(v);if(km>(D[kk]||0)){D[kk]=km;ch++}}
     }
    }
-   save();show(cur);note('Impor selesai: '+wk+' minggu dibaca, '+ch+' catatan ditambah.');
-  }catch(e){note('File tidak valid. Pakai file hasil ekspor dari tracker ini.')}
+   save();show(cur);note('Impor beres: '+wk+' minggu dibaca, '+ch+' catatan masuk.');
+  }catch(e){note('Filenya nggak cocok. Pakai hasil ekspor dari GymLog.')}
   inp.value='';
  };
  r.readAsText(f);
 };
 show(todayIdx);
+if(migrated)toast('Data versi lama udah dipindah. Catatan lari lama nggak ikut.');
 requestAnimationFrame(loop);
 </script>
 </body>
